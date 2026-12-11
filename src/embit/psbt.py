@@ -388,6 +388,11 @@ class InputScope(PSBTScope):
             if pub not in self.taproot_bip32_derivations:
                 b = BytesIO(v)
                 num_leaf_hashes = compact.read_from(b)
+                # The count comes off the wire and can claim up to 2**64 hashes.
+                # Checked against the bytes actually present before anything is
+                # allocated for it, or one short field exhausts the signer's memory.
+                if num_leaf_hashes * 32 > len(v):
+                    raise PSBTError("Invalid number of taproot leaf hashes")
                 leaf_hashes = [b.read(32) for i in range(num_leaf_hashes)]
                 if not all([len(leaf) == 32 for leaf in leaf_hashes]):
                     raise PSBTError("Invalid length of taproot leaf hashes")
@@ -576,6 +581,11 @@ class OutputScope(PSBTScope):
             if pub not in self.taproot_bip32_derivations:
                 b = BytesIO(v)
                 num_leaf_hashes = compact.read_from(b)
+                # The count comes off the wire and can claim up to 2**64 hashes.
+                # Checked against the bytes actually present before anything is
+                # allocated for it, or one short field exhausts the signer's memory.
+                if num_leaf_hashes * 32 > len(v):
+                    raise PSBTError("Invalid number of taproot leaf hashes")
                 leaf_hashes = [b.read(32) for i in range(num_leaf_hashes)]
                 if not all([len(leaf) == 32 for leaf in leaf_hashes]):
                     raise PSBTError("Invalid length of taproot leaf hashes")
